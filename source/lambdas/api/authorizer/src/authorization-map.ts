@@ -70,4 +70,12 @@ export const authorizationMap: AuthorizationMapType = {
   "/users": {
     GET: ["Admin", "Manager"],
   },
+  "/api-keys": {
+    GET: ["Admin"],
+    POST: ["Admin"],
+  },
+  "/api-keys/{param}": {
+    PATCH: ["Admin"],
+    DELETE: ["Admin"],
+  },
 };

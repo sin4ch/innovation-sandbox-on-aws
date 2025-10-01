@@ -53,6 +53,7 @@ describe("lambda handler", () => {
   const testAccountTable = "AccountTable";
   const testLeaseTemplateTable = "LeaseTemplateTable";
   const testLeaseTable = "LeaseTable";
+  const testApiKeyTable = "ApiKeyTable";
   const testKmsKeyId = "KmsKeyId";
   const testDataSolutionVersion = "v3.0.0";
   const testDataSupportedSchemas = ["1", "2", "3"];
@@ -100,6 +101,7 @@ describe("lambda handler", () => {
     accountTable: testAccountTable,
     leaseTemplateTable: testLeaseTemplateTable,
     leaseTable: testLeaseTable,
+    apiKeyTable: testApiKeyTable,
     tableKmsKeyId: testKmsKeyId,
     solutionVersion: testDataSolutionVersion,
     supportedSchemas: JSON.stringify(testDataSupportedSchemas),
@@ -141,6 +143,7 @@ describe("lambda handler", () => {
     accountTable: testAccountTable,
     leaseTemplateTable: testLeaseTemplateTable,
     leaseTable: testLeaseTable,
+    apiKeyTable: testApiKeyTable,
     tableKmsKeyId: testKmsKeyId,
     dataSolutionVersion: testDataSolutionVersion,
     dataSupportedSchemas: JSON.stringify(testDataSupportedSchemas),

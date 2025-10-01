@@ -6,6 +6,8 @@ import { DynamoLeaseStore } from "@amzn/innovation-sandbox-commons/data/lease/dy
 import { LeaseStore } from "@amzn/innovation-sandbox-commons/data/lease/lease-store.js";
 import { DynamoSandboxAccountStore } from "@amzn/innovation-sandbox-commons/data/sandbox-account/dynamo-sandbox-account-store.js";
 import { SandboxAccountStore } from "@amzn/innovation-sandbox-commons/data/sandbox-account/sandbox-account-store.js";
+import { DynamoApiKeyStore } from "@amzn/innovation-sandbox-commons/data/api-key/dynamo-api-key-store.js";
+import { ApiKeyStore } from "@amzn/innovation-sandbox-commons/data/api-key/api-key-store.js";
 import { CostExplorerService } from "@amzn/innovation-sandbox-commons/isb-services/cost-explorer-service.js";
 import { IdcService } from "@amzn/innovation-sandbox-commons/isb-services/idc-service.js";
 import {
@@ -37,6 +39,11 @@ export namespace ServiceEnv {
 
   export type leaseTemplateStore = {
     LEASE_TEMPLATE_TABLE_NAME: string;
+    USER_AGENT_EXTRA: string;
+  };
+
+  export type apiKeyStore = {
+    API_KEY_TABLE_NAME: string;
     USER_AGENT_EXTRA: string;
   };
 
@@ -104,6 +111,13 @@ export class IsbServices {
     return new DynamoLeaseTemplateStore({
       client: IsbClients.dynamo(env),
       leaseTemplateTableName: env.LEASE_TEMPLATE_TABLE_NAME,
+    });
+  }
+
+  public static apiKeyStore(env: ServiceEnv.apiKeyStore): ApiKeyStore {
+    return new DynamoApiKeyStore({
+      client: IsbClients.dynamo(env),
+      apiKeyTableName: env.API_KEY_TABLE_NAME,
     });
   }
 

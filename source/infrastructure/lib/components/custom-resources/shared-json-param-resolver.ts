@@ -37,6 +37,7 @@ export class SharedJsonParamResolver extends Construct {
   public readonly accountTable: string;
   public readonly leaseTemplateTable: string;
   public readonly leaseTable: string;
+  public readonly apiKeyTable: string;
   public readonly tableKmsKeyId: string;
   public readonly dataSolutionVersion: string;
   public readonly dataSupportedSchemas: string;
@@ -150,6 +151,8 @@ export class SharedJsonParamResolver extends Construct {
       sharedJsonParamCR.customResource.getAttString("leaseTemplateTable");
     this.leaseTable =
       sharedJsonParamCR.customResource.getAttString("leaseTable");
+    this.apiKeyTable =
+      sharedJsonParamCR.customResource.getAttString("apiKeyTable");
     this.tableKmsKeyId =
       sharedJsonParamCR.customResource.getAttString("tableKmsKeyId");
     this.dataSolutionVersion = sharedJsonParamCR.customResource.getAttString(

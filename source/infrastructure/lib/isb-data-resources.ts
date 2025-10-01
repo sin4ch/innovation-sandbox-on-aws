@@ -28,6 +28,8 @@ export class IsbDataResources {
   sandboxAccountTable: Table;
   leaseTemplateTable: Table;
   leaseTable: Table;
+  apiKeyTable: Table;
+  apiKeyTable: Table;
 
   constructor(scope: Construct, props: IsbDataResourcesProps) {
     this.tableKmsKey = IsbKmsKeys.get(scope, props.namespace);
@@ -83,6 +85,23 @@ export class IsbDataResources {
       },
     });
 
+    // API Keys table
+    this.apiKeyTable = new Table(scope, "ApiKeyTable", {
+      partitionKey: { name: "apiKeyId", type: AttributeType.STRING },
+      billingMode: BillingMode.PAY_PER_REQUEST,
+      pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: true },
+      deletionProtection: !devMode,
+      removalPolicy: tableRemovalPolicy,
+      encryptionKey: this.tableKmsKey,
+      encryption: TableEncryption.CUSTOMER_MANAGED,
+      timeToLiveAttribute: "expiresAt",
+    });
+    this.apiKeyTable.addGlobalSecondaryIndex({
+      indexName: "OwnerIndex",
+      partitionKey: { name: "ownerEmail", type: AttributeType.STRING },
+      sortKey: { name: "apiKeyId", type: AttributeType.STRING },
+    });
+
     new aws_ssm.StringParameter(scope, "DataConfiguration", {
       parameterName: sharedDataSsmParamName(props.namespace),
       description: "The configuration of the data stack of Innovation Sandbox",
@@ -96,6 +115,7 @@ export class IsbDataResources {
         accountTable: this.sandboxAccountTable.tableName,
         leaseTemplateTable: this.leaseTemplateTable.tableName,
         leaseTable: this.leaseTable.tableName,
+        apiKeyTable: this.apiKeyTable.tableName,
         tableKmsKeyId: this.tableKmsKey.keyId,
         solutionVersion: getContextFromMapping(scope, "version"),
         supportedSchemas: JSON.stringify(supportedSchemas),

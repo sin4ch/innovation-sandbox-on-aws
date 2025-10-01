@@ -127,6 +127,11 @@ export const GlobalConfigSchema = z.object({
       .email()
       .describe("The email address to send notifications from"),
   }),
+  apiKeys: z
+    .object({
+      enabled: z.boolean().describe("If enabled, API key authentication is accepted by the authorizer"),
+    })
+    .describe("API Keys configuration"),
 });
 
 export type GlobalConfig = z.infer<typeof GlobalConfigSchema>;

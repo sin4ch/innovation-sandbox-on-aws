@@ -18,6 +18,7 @@ import { AuthorizerLambdaEnvironmentSchema } from "@amzn/innovation-sandbox-comm
 import { SECRET_NAME_PREFIX } from "@amzn/innovation-sandbox-commons/types/isb-types.js";
 import { AccountsApi } from "@amzn/innovation-sandbox-infrastructure/components/api/accounts-api";
 import { AuthApi } from "@amzn/innovation-sandbox-infrastructure/components/api/auth-api";
+import { ApiKeysApi } from "@amzn/innovation-sandbox-infrastructure/components/api/api-keys-api";
 import { ConfigurationsApi } from "@amzn/innovation-sandbox-infrastructure/components/api/configurations-api";
 import { LeaseTemplatesApi } from "@amzn/innovation-sandbox-infrastructure/components/api/lease-templates-api";
 import { LeasesApi } from "@amzn/innovation-sandbox-infrastructure/components/api/leases-api";
@@ -26,7 +27,10 @@ import { IsbLambdaFunction } from "@amzn/innovation-sandbox-infrastructure/compo
 import { IsbKmsKeys } from "@amzn/innovation-sandbox-infrastructure/components/kms";
 import { getContextFromMapping } from "@amzn/innovation-sandbox-infrastructure/helpers/cdk-context";
 import { addCfnGuardSuppression } from "@amzn/innovation-sandbox-infrastructure/helpers/cfn-guard";
-import { grantIsbAppConfigRead } from "@amzn/innovation-sandbox-infrastructure/helpers/policy-generators";
+import {
+  grantIsbAppConfigRead,
+  grantIsbDbReadWrite,
+} from "@amzn/innovation-sandbox-infrastructure/helpers/policy-generators";
 import { IsbComputeResources } from "@amzn/innovation-sandbox-infrastructure/isb-compute-resources";
 import { IsbComputeStack } from "@amzn/innovation-sandbox-infrastructure/isb-compute-stack";
 import {
@@ -86,6 +90,7 @@ export class RestApi extends ApiGatewayRestApi {
           APP_CONFIG_ENVIRONMENT_ID: configEnvironmentId,
           APP_CONFIG_PROFILE_ID: globalConfigConfigurationProfileId,
           AWS_APPCONFIG_EXTENSION_PREFETCH_LIST: `/applications/${configApplicationId}/environments/${configEnvironmentId}/configurations/${globalConfigConfigurationProfileId}`,
+          API_KEY_TABLE_NAME: IsbComputeStack.sharedSpokeConfig.data.apiKeyTable,
         },
         envSchema: AuthorizerLambdaEnvironmentSchema,
       },
@@ -105,7 +110,7 @@ export class RestApi extends ApiGatewayRestApi {
         IdentitySource.context("path"),
         IdentitySource.context("httpMethod"),
       ],
-      resultsCacheTtl: Duration.minutes(5),
+      resultsCacheTtl: Duration.seconds(60),
     });
 
     super(scope, id, {
@@ -275,6 +280,7 @@ export class RestApi extends ApiGatewayRestApi {
     new LeaseTemplatesApi(this, scope, props);
     new AccountsApi(this, scope, props);
     new ConfigurationsApi(this, scope, props);
+    new ApiKeysApi(this, scope, props);
 
     const secretAccessPolicy = new aws_iam.PolicyStatement({
       actions: ["secretsmanager:GetSecretValue"],
@@ -282,6 +288,11 @@ export class RestApi extends ApiGatewayRestApi {
       resources: [authApi.jwtTokenSecretArn],
     });
     authorizerLambdaFunction.lambdaFunction.addToRolePolicy(secretAccessPolicy);
+    grantIsbDbReadWrite(
+      scope,
+      authorizerLambdaFunction,
+      IsbComputeStack.sharedSpokeConfig.data.apiKeyTable,
+    );
     kmsKey.grantEncryptDecrypt(authorizerLambdaFunction.lambdaFunction);
   }
 }

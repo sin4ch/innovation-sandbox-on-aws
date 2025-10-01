@@ -87,6 +87,7 @@ export function getSharedSsmParamValues(
       accountTable: sharedJsonParamResolver.accountTable,
       leaseTemplateTable: sharedJsonParamResolver.leaseTemplateTable,
       leaseTable: sharedJsonParamResolver.leaseTable,
+      apiKeyTable: sharedJsonParamResolver.apiKeyTable,
       tableKmsKeyId: sharedJsonParamResolver.tableKmsKeyId,
       solutionVersion: sharedJsonParamResolver.dataSolutionVersion,
       supportedSchemas: sharedJsonParamResolver.dataSupportedSchemas,

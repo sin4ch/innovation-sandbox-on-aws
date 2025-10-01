@@ -58,3 +58,7 @@ auth:
 #   emailFrom - The email address to use in the "from" field of all email notifications
 notification:
   emailFrom: ""
+
+# API Keys configuration
+apiKeys:
+  enabled: false
