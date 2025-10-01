@@ -1,8 +1,6 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0
 import { z } from "zod";
-
-import { EmailAddressSchema } from "@amzn/innovation-sandbox-commons/data/common-schemas.js";
 import { ItemWithMetadataSchema } from "@amzn/innovation-sandbox-commons/data/metadata.js";
 
 // IMPORTANT -- increment whenever the schema changes
@@ -13,7 +11,7 @@ export const ApiKeyStatusSchema = z.enum(["Active", "Inactive", "Revoked"]);
 export const ApiKeySchema = z
   .object({
     apiKeyId: z.string().min(8),
-    ownerEmail: EmailAddressSchema,
+    ownerEmail: z.string().email(),
     name: z.string().max(100).optional(),
     scopes: z.array(z.string()),
     status: ApiKeyStatusSchema,
